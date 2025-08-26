@@ -1,0 +1,21 @@
+[tool.black]
+line-length = 98
+target-version = ['py313']
+
+[tool.ruff]
+line-length = 98
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B"]
+ignore = [
+  "E303", "W293", "E501", "B008"
+]
+
+[tool.mypy]
+strict = false
+python_version = 3.13
+ignore_missing_imports = true
+exclude = [
+    "alembic/versions/.*\\.py$",  # Exclude all migration files
+]
