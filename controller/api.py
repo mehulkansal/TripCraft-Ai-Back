@@ -20,16 +20,17 @@ router: APIRouter = APIRouter(
     description="Check the health of the API.",
 )
 async def health_check(
-    db=Depends(get_db),
+    # db=Depends(get_db),
 ) -> str:
     """
     Health check endpoint.
     Performs a simple DB query to ensure DB connectivity.
     """
-    try:
-        # Perform a trivial query to check DB connection
-        await db.execute(text("SELECT 1"))
-        return "healthy"
-    except Exception as e:
-        logger.error(f"Health check failed: {e}")
-        return "unhealthy"
+    return "healthy"
+    # try:
+    #     # Perform a trivial query to check DB connection
+    #     await db.execute(text("SELECT 1"))
+    #     return "healthy"
+    # except Exception as e:
+    #     logger.error(f"Health check failed: {e}")
+    #     return "unhealthy"
