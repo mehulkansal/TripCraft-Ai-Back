@@ -20,7 +20,7 @@ router: APIRouter = APIRouter(
     description="Check the health of the API.",
 )
 async def health_check(
-    db = Depends(get_db),
+    db=Depends(get_db),
 ) -> str:
     """
     Health check endpoint.

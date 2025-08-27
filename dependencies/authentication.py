@@ -1,13 +1,25 @@
+import logging
 import secrets
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBasic, HTTPBasicCredentials, HTTPBearer
+from fastapi.security import (
+    HTTPAuthorizationCredentials,
+    HTTPBasic,
+    HTTPBasicCredentials,
+    HTTPBearer,
+)
 
+from schema.token import TokenPayload
+from utils.jwt import JWTUtil
 from utils.security import get_superuser_credentials
+
+logger = logging.getLogger(__name__)
 
 security = HTTPBasic()
 # Create the Bearer token security scheme
-bearer_security = HTTPBearer(
+
+bearer_schema = HTTPBearer(
+    auto_error=True,
     scheme_name="Bearer Authentication",
     description="Enter your Bearer token in the format: Bearer <token>",
 )
@@ -52,3 +64,24 @@ async def get_superuser(
 
     # Return the username if the credentials are verified successfully.
     return credentials.username
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_schema),
+) -> TokenPayload:
+    token = credentials.credentials
+    logger.info("Received token for authentication: %s...", token[:10])
+    try:
+        logger.debug("Verifying access token...")
+        payload = JWTUtil.verify_access_token(token)
+        logger.info("Authenticated request for sub=%s", payload.sub)
+        return payload
+    except HTTPException as e:
+        logger.warning("Unauthorized access attempt: %s", e.detail)
+        raise
+    except Exception as ex:
+        logger.error("Unexpected error during authentication: %s", str(ex))
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication failed due to internal error.",
+        )

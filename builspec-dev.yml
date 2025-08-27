@@ -1,0 +1,46 @@
+version: 0.2
+
+env:
+  variables:
+    DOCKERFILE: Dockerfile
+    AWS_REGION: ap-south-1
+    ECR_REPO: moustache-dev
+    ACCOUNT_ID: 653276198438
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Docker Hub...
+      - export DOCKER_USERNAME=$(aws ssm get-parameter --name "DOCKER_USERNAME" --with-decryption --query "Parameter.Value" --output text)
+      - export DOCKER_PASSWORD=$(aws ssm get-parameter --name "DOCKER_PASSWORD" --with-decryption --query "Parameter.Value" --output text)
+      - echo $DOCKER_PASSWORD | docker login --username $DOCKER_USERNAME --password-stdin
+      - aws --version
+      - echo Logging in to AWS ECR...
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
+      - echo Setting up repository and image tag variables...
+      - REPOSITORY_URI=$ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/$ECR_REPO
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - IMAGE_TAG=${COMMIT_HASH:=latest}
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - echo Building the Docker image using Dockerfile...  
+      - echo Using Dockerfile $DOCKERFILE
+      - docker build -t $REPOSITORY_URI:latest -f $DOCKERFILE . --no-cache
+      - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$IMAGE_TAG
+
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Pushing the Docker image to both ECR repositories...
+      - docker push $REPOSITORY_URI:latest
+      - docker push $REPOSITORY_URI:$IMAGE_TAG
+      - echo Writing image definitions file for ECS deployment...
+      - printf '[{"name":"%s","imageUri":"%s"}]' $ECR_REPO $REPOSITORY_URI:$IMAGE_TAG > imagedefinitions.json
+      - echo "Generated imagedefinitions.json:"
+      - cat imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
