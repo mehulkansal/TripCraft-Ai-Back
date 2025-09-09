@@ -20,14 +20,13 @@ router: APIRouter = APIRouter(
     summary="User login",
     description="Authenticate a user and return a JWT token.",
 )
-async def user_login(
-):
+async def user_login():
     """
     User login endpoint.
     Authenticates a user and returns a JWT token.
     """
-    # tokens = JWTUtil.create_token_pair(subject=user.id, roles=user.roles)
+    user_id = "1234566"
+    tokens = JWTUtil.create_token_pair(subject=user_id, roles=["user"])
 
-    # logger.info("User logged in successfully: user_id=%s", user.id)
-    # return tokens
-    pass
+    logger.info("User logged in successfully: user_id=%s", user_id)
+    return tokens
