@@ -4,7 +4,7 @@ env:
   variables:
     DOCKERFILE: Dockerfile
     AWS_REGION: ap-south-1
-    ECR_REPO: moustache-dev
+    ECR_REPO: dev
     ACCOUNT_ID: 653276198438
 
 phases:
