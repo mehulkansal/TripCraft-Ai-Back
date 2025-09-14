@@ -84,4 +84,4 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication failed due to internal error.",
-        )
+        ) from ex

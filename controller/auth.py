@@ -1,9 +1,7 @@
 import logging
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import text
+from fastapi import APIRouter
 
-from db.session import get_db
 from utils.jwt import JWTUtil
 
 logger: logging.Logger = logging.getLogger(__name__)
