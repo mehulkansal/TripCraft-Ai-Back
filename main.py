@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from alembic import command  # type: ignore[attr-defined]
 from alembic.config import Config
 from config.client import ConfigClient
-from controller import api, auth
+from controller import api, auth,travel
 from exception.app_exception import AppError
 from logger.config import setup_logging
 from logger.middleware import LoggingMiddleware
@@ -72,6 +72,7 @@ app.add_exception_handler(Exception, generic_exception_handler)
 # Include the API router
 app.include_router(api.router)
 app.include_router(auth.router)
+app.include_router(travel.router)
 
 if __name__ == "__main__":
     uvicorn.run(

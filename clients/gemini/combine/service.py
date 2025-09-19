@@ -1,14 +1,16 @@
 from google.genai import types
 from pydantic import BaseModel
-
 from clients.gemini.base import GeminiModelBaseService
-from clients.gemini.combine.schema import TravelAssistantModelOutput, TravelAssistantUserInput
+from clients.gemini.combine.schema import (
+    TravelAssistantModelOutput,
+    TravelAssistantUserInput,
+)
 
 
 class TravelAssistantService(GeminiModelBaseService):
     """
-    TravelAssistantService implementation for generating structured
-    travel booking responses (hotel/flight) along with conversational reply.
+    TravelAssistantService for generating structured travel booking responses
+    (hotel/flight) along with conversational reply.
     """
 
     model_name = "gemini-2.5-pro"
@@ -21,15 +23,12 @@ class TravelAssistantService(GeminiModelBaseService):
 
     @staticmethod
     def _build_response_schema() -> types.Schema:
-        """
-        Builds a Gemini Schema for the TravelAssistantModelOutput
-        based on the properties of the Pydantic model.
-        """
+        """Gemini schema for TravelAssistantModelOutput."""
 
-        # Schema for metadata (hotel & flight booking fields)
         metadata_schema = types.Schema(
             type=types.Type.OBJECT,
             properties={
+                # Hotel
                 "city": types.Schema(type=types.Type.STRING),
                 "amenities": types.Schema(type=types.Type.STRING),
                 "hotelRating": types.Schema(type=types.Type.STRING),
@@ -42,6 +41,7 @@ class TravelAssistantService(GeminiModelBaseService):
                 "currency": types.Schema(type=types.Type.STRING),
                 "boardType": types.Schema(type=types.Type.STRING),
                 "bestRateOnly": types.Schema(type=types.Type.STRING),
+                # Flight
                 "originCity": types.Schema(type=types.Type.STRING),
                 "destinationCity": types.Schema(type=types.Type.STRING),
                 "departureDate": types.Schema(type=types.Type.STRING),
@@ -55,7 +55,6 @@ class TravelAssistantService(GeminiModelBaseService):
             },
         )
 
-        # Main response schema
         return types.Schema(
             type=types.Type.OBJECT,
             required=["llmResponse"],
@@ -66,15 +65,25 @@ class TravelAssistantService(GeminiModelBaseService):
             },
         )
 
-    def generate(self, user_input: BaseModel) -> BaseModel:
+    def generate(self, user_input: TravelAssistantUserInput) -> BaseModel:
         """
-        Generate a structured travel assistant response based on user input.
+        Generate a structured travel assistant response with previous metadata context.
         """
-        contents = self._build_content(user_input)
+        # Include both query and previous metadata in the content
+        parts = [
+            types.Part.from_text(text=f"User query: {user_input.query}"),
+        ]
 
-        # Build schema for response
+        if user_input.previous_metadata:
+            parts.append(
+                types.Part.from_text(
+                    text=f"Previous metadata: {user_input.previous_metadata.json(by_alias=True)}"
+                )
+            )
+
+        contents = [types.Content(role="user", parts=parts)]
+
         response_schema = self._build_response_schema()
         config = self._generate_content_config(response_schema=response_schema)
 
-        # Get streamed response
         return self._stream_response(contents=contents, config=config)
