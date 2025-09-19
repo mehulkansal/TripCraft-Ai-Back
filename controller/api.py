@@ -1,8 +1,11 @@
 import logging
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import text
 
+from clients.gemini.flight.schema import FlightAssistantUserInput
+from clients.gemini.flight.service import FlightAssistantService
+from clients.gemini.hotel.schema import HotelAssistantUserInput
+from clients.gemini.hotel.service import HotelAssistantService
 from db.session import get_db
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -28,8 +31,12 @@ async def health_check(
     """
     # return "healthy"
     try:
+        response = FlightAssistantService().generate(
+            FlightAssistantUserInput(query="Hello, I would like to book a hotel in Paris.")
+        )
+        print(response)
         # Perform a trivial query to check DB connection
-        await db.execute(text("SELECT 1"))
+        # await db.execute(text("SELECT 1"))
         return "healthy"
     except Exception as e:
         logger.error(f"Health check failed: {e}")
