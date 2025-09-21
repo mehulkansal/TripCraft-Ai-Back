@@ -13,9 +13,9 @@ class TravelAssistantService(GeminiModelBaseService):
     (hotel/flight) along with conversational reply.
     """
 
-    model_name = "gemini-2.5-pro"
+    model_name = "gemini-2.0-flash"
     temperature = 0.5
-    max_output_tokens = 512
+    max_output_tokens = 800
     system_instruction_prompt = "combine"
 
     input_schema = TravelAssistantUserInput
